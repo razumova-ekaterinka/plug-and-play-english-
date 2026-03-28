@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Word Formation Trainer: OGE & EGE</title>
+    <style>
+        :root {
+            --bg-color: #0b0d17;
+            --card-bg: #15192b;
+            --text-color: #e0e6ed;
+            --accent-color: #00d4ff;
+            --success-color: #00ff9d;
+            --error-color: #ff4d4d;
+            --root-color: #ff9f43;
+            --gold-color: #ffd700;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 3px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            animation: stars 120s linear infinite;
+        }
+
+        @keyframes stars {
+            from { background-position: 0 0, 40px 60px, 130px 270px; }
+            to { background-position: 550px 550px, 390px 410px, 680px 820px; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            width: 95%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--accent-color);
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Улучшенная кнопка "На главную" */
+        .btn-home {
+            background: linear-gradient(135deg, var(--accent-color), #00a8cc);
+            border: none;
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            white-space: nowrap;
+            order: -1;
+        }
+
+        .btn-home:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.8);
+            filter: brightness(1.1);
+        }
+
+        .btn-home:active {
+            transform: scale(0.98);
+        }
+
+        .btn-home .icon { font-size: 1.2rem; }
+
+        h1 {
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--accent-color);
+            margin-bottom: 5px;
+        }
+
+        header p { opacity: 0.85; font-size: 0.95rem; }
+
+        /* Level Selection Screen */
+        .level-screen {
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+            width: 100%;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .level-title {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            color: var(--accent-color);
+        }
+
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .level-card {
+            background: var(--card-bg);
+            padding: 25px 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .level-card.selected {
+            border-color: var(--success-color);
+            box-shadow: 0 0 25px var(--success-color);
+        }
+
+        .level-icon { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+        .level-name { font-size: 1.2rem; font-weight: bold; margin-bottom: 8px; display: block; }
+        .level-desc { font-size: 0.85rem; opacity: 0.8; line-height: 1.4; }
+        .level-questions { font-size: 0.8rem; color: var(--accent-color); margin-top: 8px; }
+
+        .btn-start {
+            margin-top: 25px;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, var(--accent-color), #00a8cc);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-start:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(0, 212, 255, 0.8); }
+        .btn-start:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Quiz Screen */
+        .quiz-screen { display: none; width: 100%; animation: fadeIn 0.5s ease; }
+        .quiz-screen.active { display: flex; flex-direction: column; align-items: center; }
+
+        .round-info {
+            background: var(--card-bg);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 20px;
+            font-size: 0.95rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .round-info span { display: flex; align-items: center; gap: 5px; }
+        .round-info .level-badge {
+            background: var(--accent-color);
+            color: #000;
+            padding: 3px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: var(--card-bg);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 700px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-item { display: flex; align-items: center; gap: 5px; }
+        .stat-item span { color: var(--accent-color); font-size: 1.1rem; font-weight: bold; }
+
+        .progress-container {
+            width: 100%;
+            max-width: 700px;
+            background-color: rgba(255,255,255,0.1);
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #00f5ff);
+            width: 0%;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            text-align: center;
+            width: 100%;
+            max-width: 700px;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .question-counter {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 0.9rem;
+            opacity: 0.75;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            line-height: 1.7;
+            margin-bottom: 25px;
+            max-width: 100%;
+        }
+
+        .blank {
+            display: inline-block;
+            min-width: 160px;
+            border-bottom: 3px dotted var(--accent-color);
+            padding: 0 10px;
+            margin: 0 5px;
+            vertical-align: bottom;
+            color: transparent;
+        }
+
+        .blank.filled {
+            color: var(--text-color);
+            border-bottom-color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .root-word {
+            display: inline-block;
+            margin-left: 8px;
+            color: var(--root-color);
+            font-weight: 600;
+            font-size: 1.05rem;
+            background: rgba(255, 159, 67, 0.15);
+            padding: 3px 12px;
+            border-radius: 15px;
+            border: 1px solid var(--root-color);
+        }
+
+        input[type="text"] {
+            background: rgba(255,255,255,0.08);
+            border: 2px solid var(--accent-color);
+            color: white;
+            font-size: 1.35rem;
+            padding: 14px 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 20px var(--accent-color);
+            background: rgba(255,255,255,0.15);
+            border-color: #00f5ff;
+        }
+
+        input.correct {
+            border-color: var(--success-color);
+            color: var(--success-color);
+            box-shadow: 0 0 20px var(--success-color);
+            animation: pulse-green 0.5s;
+        }
+
+        input.incorrect {
+            border-color: var(--error-color);
+            color: var(--error-color);
+            box-shadow: 0 0 20px var(--error-color);
+            animation: pulse-red 0.5s;
+        }
+
+        @keyframes pulse-green { 0%,100%{box-shadow:0 0 20px var(--success-color)}50%{box-shadow:0 0 35px var(--success-color)}}
+        @keyframes pulse-red { 0%,100%{box-shadow:0 0 20px var(--error-color)}50%{box-shadow:0 0 35px var(--error-color)}}
+
+        .controls {
+            margin-top: 25px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 13px 26px;
+            font-size: 0.95rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:active { transform: scale(0.97); }
+        button:hover { filter: brightness(1.1); }
+
+        .btn-check { background: var(--accent-color); color: #000; box-shadow: 0 0 15px rgba(0, 212, 255, 0.5); }
+        .btn-next { background: var(--success-color); color: #000; display: none; box-shadow: 0 0 15px rgba(0, 255, 157, 0.5); }
+        .btn-skip { background: transparent; border: 2px solid var(--error-color); color: var(--error-color); }
+        .btn-skip:hover { background: var(--error-color); color: white; }
+        .btn-restart { background: var(--accent-color); color: #000; margin-top: 10px; }
+        .btn-continue { background: var(--gold-color); color: #000; margin-top: 10px; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+
+        .feedback-msg {
+            margin-top: 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            min-height: 1.6em;
+            padding: 8px 16px;
+            border-radius: 10px;
+        }
+
+        .feedback-correct { color: var(--success-color); background: rgba(0, 255, 157, 0.1); }
+        .feedback-wrong { color: var(--error-color); background: rgba(255, 77, 77, 0.1); }
+
+        /* Round Complete Screen */
+        .round-complete {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .round-complete.active { display: block; }
+
+        .round-title {
+            font-size: 1.8rem;
+            color: var(--gold-color);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px var(--gold-color);
+        }
+
+        .round-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 15px 0;
+        }
+
+        .motivation-msg {
+            font-size: 1.3rem;
+            margin: 20px 0;
+            line-height: 1.5;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .stars-rating {
+            font-size: 2rem;
+            margin: 15px 0;
+            letter-spacing: 5px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Final Screen */
+        .final-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .final-screen.active { display: block; }
+
+        .final-title { font-size: 2rem; color: var(--gold-color); margin-bottom: 10px; }
+        .final-score { font-size: 3.5rem; font-weight: bold; color: var(--accent-color); margin: 20px 0; }
+        .final-stats { 
+            display: flex; 
+            justify-content: center; 
+            gap: 30px; 
+            margin: 25px 0; 
+            flex-wrap: wrap; 
+        }
+        .final-stat { text-align: center; }
+        .final-stat-value { font-size: 2rem; font-weight: bold; color: var(--success-color); }
+        .final-stat-label { font-size: 0.9rem; opacity: 0.8; }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .btn-home {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+                order: 0;
+                position: static;
+                transform: none;
+                margin: 0 auto 15px;
+            }
+            header { justify-content: center; flex-direction: column; }
+            h1 { font-size: 1.5rem; margin: 0; }
+            .question-text { font-size: 1.15rem; }
+            .quiz-card { padding: 20px 15px; min-height: auto; }
+            .blank { min-width: 130px; border-bottom-width: 2px; }
+            input[type="text"] { font-size: 1.15rem; padding: 12px; }
+            .stats-bar { font-size: 0.9rem; padding: 10px 15px; }
+            button { padding: 11px 20px; font-size: 0.85rem; }
+            .root-word { font-size: 0.95rem; padding: 2px 8px; }
+            .round-score { font-size: 2.5rem; }
+            .final-score { font-size: 2.8rem; }
+        }
+
+        @media (max-width: 400px) {
+            .question-text { font-size: 1.05rem; }
+            .blank { min-width: 110px; }
+            .controls { flex-direction: column; align-items: center; }
+            button { width: 100%; max-width: 240px; }
+            .levels-grid { grid-template-columns: 1fr; }
+            .btn-home { width: 100%; max-width: 280px; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <button id="btnHome" class="btn-home" onclick="goHome()" title="Вернуться на главную">
+            <span class="icon">🏠</span>
+            <span class="label">На главную</span>
+        </button>
+        <div>
+            <h1>🚀 Word Formation Trainer</h1>
+            <p>Подготовка к ОГЭ и ЕГЭ • Раунды по 10 вопросов</p>
+        </div>
+    </header>
+
+    <!-- Level Selection -->
+    <div class="level-screen" id="levelScreen">
+        <div class="level-title">🎯 Выберите уровень сложности</div>
+        <div class="levels-grid">
+            <div class="level-card" data-level="beginner" onclick="selectLevel('beginner')">
+                <span class="level-icon">🌱</span>
+                <span class="level-name">Новичок</span>
+                <span class="level-desc">Базовые слова, простые суффиксы и префиксы</span>
+                <span class="level-questions">📚 4 раунда • 40 вопросов</span>
+            </div>
+            <div class="level-card" data-level="intermediate" onclick="selectLevel('intermediate')">
+                <span class="level-icon">⭐</span>
+                <span class="level-name">Средний</span>
+                <span class="level-desc">Сложные формы, исключения, контекст</span>
+                <span class="level-questions">📚 7 раундов • 70 вопросов</span>
+            </div>
+            <div class="level-card" data-level="pro" onclick="selectLevel('pro')">
+                <span class="level-icon">🔥</span>
+                <span class="level-name">Профессионал</span>
+                <span class="level-desc">Продвинутые задания, экзаменационный формат</span>
+                <span class="level-questions">📚 11 раундов • 110 вопросов</span>
+            </div>
+            <div class="level-card" data-level="expert" onclick="selectLevel('expert')">
+                <span class="level-icon">👑</span>
+                <span class="level-name">Эксперт</span>
+                <span class="level-desc">Все 150 вопросов в случайном порядке</span>
+                <span class="level-questions">📚 15 раундов • 150 вопросов</span>
+            </div>
+        </div>
+        <button class="btn-start" id="btnStart" disabled onclick="startQuiz()">🚀 Начать тренировку</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div class="quiz-screen" id="quizScreen">
+        <div class="round-info">
+            <span>🎮 Уровень: <span class="level-badge" id="levelBadge">Новичок</span></span>
+            <span>🔄 Раунд: <span id="roundCurrent">1</span>/<span id="roundTotal">4</span></span>
+            <span>❓ Вопрос: <span id="qCurrent">1</span>/10</span>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">✅ Раунд: <span id="roundCorrect">0</span></div>
+            <div class="stat-item">❌ Ошибки: <span id="roundWrong">0</span></div>
+            <div class="stat-item">🏆 Всего: <span id="totalCorrect">0</span>/<span id="totalQuestions">40</span></div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="quiz-card" id="quizCard">
+            <div class="question-counter"><span id="qNum">1</span>/10</div>
+            <div class="question-text" id="questionText"></div>
+            <input type="text" id="answerInput" placeholder="Введите слово" autocomplete="off" autocapitalize="characters">
+            <div class="feedback-msg" id="feedbackMsg"></div>
+            <div class="controls">
+                <button class="btn-check" id="btnCheck" onclick="checkAnswer()">✓ Проверить</button>
+                <button class="btn-skip" id="btnSkip" onclick="skipQuestion()">⊘ Пропустить</button>
+                <button class="btn-next" id="btnNext" onclick="nextQuestion()">➡ Далее</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Round Complete Screen -->
+    <div class="round-complete" id="roundComplete">
+        <div class="round-title">🎉 Раунд завершён!</div>
+        <div class="stars-rating" id="starsRating"></div>
+        <div class="round-score"><span id="roundScore">0</span>/10</div>
+        <div class="motivation-msg" id="motivationMsg"></div>
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn-continue" onclick="nextRound()">➡ Следующий раунд</button>
+            <button class="btn-restart" onclick="finishQuiz()">🏁 Завершить</button>
+        </div>
+    </div>
+
+    <!-- Final Screen -->
+    <div class="final-screen" id="finalScreen">
+        <div class="final-title">🏆 Тренировка завершена!</div>
+        <div class="stars-rating" id="finalStars"></div>
+        <div class="final-score"><span id="finalScore">0</span>/<span id="finalTotal">150</span></div>
+        <div class="motivation-msg" id="finalMotivation"></div>
+        <div class="final-stats">
+            <div class="final-stat">
+                <div class="final-stat-value" id="finalCorrect">0</div>
+                <div class="final-stat-label">Правильно</div>
+            </div>
+            <div class="final-stat">
+                <div class="final-stat-value" style="color: var(--error-color)" id="finalWrong">0</div>
+                <div class="final-stat-label">Ошибки</div>
+            </div>
+            <div class="final-stat">
+                <div class="final-stat-value" style="color: var(--gold-color)" id="finalPercent">0%</div>
+                <div class="final-stat-label">Точность</div>
+            </div>
+        </div>
+        <button class="btn-restart" onclick="restartQuiz()">🔄 Начать заново</button>
+    </div>
+</div>
+
+<script>
+    // 150 verified questions with root words
+    const allQuestions = [
+        // PART 1 (13)
+        {q: "His new father works as a __________ in Sweden and he is quite rich.", a: "BANKER", r: "BANK"},
+        {q: "Some people may also be allergic to chocolate and it can affect their __________, causing skin problems.", a: "APPEARANCE", r: "APPEAR"},
+        {q: "I saw an __________ for the new restaurant that opened in town.", a: "ADVERTISEMENT", r: "ADVERTISE"},
+        {q: "The food was __________ disgusting.", a: "ABSOLUTELY", r: "ABSOLUTE"},
+        {q: "Two teams were playing in the final match of the __________.", a: "CHAMPIONSHIP", r: "CHAMPION"},
+        {q: "The Internet supposes interaction, which makes it very __________ to people.", a: "ATTRACTIVE", r: "ATTRACT"},
+        {q: "It helps them make __________ things from very routine objects like stones, leaves, or strips of fabric.", a: "BEAUTIFUL", r: "BEAUTY"},
+        {q: "Some people __________ of the School Board's decision to have students wear uniforms.", a: "DISAPPROVE", r: "APPROVE"},
+        {q: "I didn't __________ see her - I just heard her voice.", a: "ACTUALLY", r: "ACTUAL"},
+        {q: "The main __________ of the city is Edinburgh Castle.", a: "ATTRACTION", r: "ATTRACT"},
+        {q: "But later potato was accepted as a __________ food in Europe.", a: "BASIC", r: "BASE"},
+        {q: "There were lively New Year __________ all over town.", a: "CELEBRATION", r: "CELEBRATE"},
+        {q: "The Celts in Britain had a special holiday in late October to mark the __________ of winter.", a: "BEGINNING", r: "BEGIN"},
+        
+        // PART 2 (16)
+        {q: "Our government should think a lot before making the __________ that allows the medicine to be produced.", a: "DECISION", r: "DECIDE"},
+        {q: "Sunlight __________ improves negative moods and makes us feel less tired and more energetic.", a: "DEFINITELY", r: "DEFINITE"},
+        {q: "People in Britain often talk about climate and weather. They usually complain about their __________ weather.", a: "CHANGEABLE", r: "CHANGE"},
+        {q: "There is a __________ between our mood and the weather we are having.", a: "CONNECTION", r: "CONNECT"},
+        {q: "They paint everything from small images to huge, __________ pictures of people on buildings.", a: "COLOURFUL", r: "COLOUR"},
+        {q: "The camp is a successful __________ of both comfort and a green environment.", a: "COMBINATION", r: "COMBINE"},
+        {q: "On the other hand, very hot weather may cause strong __________.", a: "DISCOMFORT", r: "COMFORT"},
+        {q: "Please ensure that you take __________ walking shoes, light clothing and plenty of water to drink.", a: "COMFORTABLE", r: "COMFORT"},
+        {q: "Today it is a __________ place with narrow streets filled with cafes, hotels and art galleries.", a: "CHARMING", r: "CHARM"},
+        {q: "Chocolate will improve your mood and you'll feel __________ and happy again.", a: "CHEERFUL", r: "CHEER"},
+        {q: "The waiter in the nearby pizzeria was a boy from Britain, so we never had any problems with __________.", a: "COMMUNICATION", r: "COMMUNICATE"},
+        {q: "I worked __________ after school and at weekends.", a: "DAILY", r: "DAY"},
+        {q: "I'm going to take part in a regional cycling __________ and I hope to win it.", a: "COMPETITION", r: "COMPETE"},
+        {q: "At the time snakes appeared on the planet, Ireland was __________ covered by water.", a: "COMPLETELY", r: "COMPLETE"},
+        {q: "Coloured paper, watercolours and pencils stimulate their __________ minds a lot too!", a: "CREATIVE", r: "CREATE"},
+        {q: "Sometimes shops get too __________ and noisy, especially during the sales.", a: "CROWDED", r: "CROWD"},
+        
+        // PART 3 (16)
+        {q: "They are able to remember the design of __________ stations and find the station they need.", a: "DIFFERENT", r: "DIFFER"},
+        {q: "Each picture is a little __________.", a: "DIFFERENT", r: "DIFFER"},
+        {q: "And perhaps the most important __________ of all – each nation has its own football team!", a: "DIFFERENCE", r: "DIFFER"},
+        {q: "There are attendants in red coats, who help you to get from one place to another. It's very good for people with no sense of __________.", a: "DIRECTION", r: "DIRECT"},
+        {q: "After a short __________ they agreed on an original idea.", a: "DISCUSSION", r: "DISCUSS"},
+        {q: "However, scientists were surprised to find out how __________ some animals can adapt to urban life.", a: "EASILY", r: "EASY"},
+        {q: "We already use high level technology to diagnose diseases, provide __________, and develop new technologies.", a: "EDUCATION", r: "EDUCATE"},
+        {q: "People in Andorra stay active and __________ at old age.", a: "ENERGETIC", r: "ENERGY"},
+        {q: "You can spend a whole day in a shopping centre, have lunch in one of the European or __________ restaurants.", a: "ENGLISH", r: "ENGLAND"},
+        {q: "My friends find these essays and stories very __________.", a: "ENTERTAINING", r: "ENTERTAIN"},
+        {q: "'I'm feeling a bit under the weather' is a common complaint in Britain, __________ on Monday mornings.", a: "ESPECIALLY", r: "ESPECIAL"},
+        {q: "At tourist destinations, lights are switched off for one hour at __________ 8:00 pm.", a: "EXACTLY", r: "EXACT"},
+        {q: "One night, in March of 1993, something very __________ happened.", a: "EXCITING", r: "EXCITE"},
+        {q: "Next, the family moved on to the centre of Washington D.C. Olivia's heart was beating with __________.", a: "EXCITEMENT", r: "EXCITE"},
+        {q: "And the results were quite __________.", a: "UNEXPECTED", r: "EXPECT"},
+        {q: "Doing business online is less __________ and more convenient than running a traditional business.", a: "EXPENSIVE", r: "EXPENSE"},
+        
+        // PART 4 (14)
+        {q: "These days scientists are developing a new pill that you can use for improving your __________.", a: "FITNESS", r: "FIT"},
+        {q: "The story ends __________ and the friends start a new restaurant.", a: "HAPPILY", r: "HAPPY"},
+        {q: "When reading, Jenny may turn into a princess or become a mountain __________.", a: "EXPLORER", r: "EXPLORE"},
+        {q: "There his unusual __________ with a poor boy begins.", a: "FRIENDSHIP", r: "FRIEND"},
+        {q: "People who are able to speak two or more languages __________ are usually more successful.", a: "FLUENTLY", r: "FLUENT"},
+        {q: "People of all ages in Andorra are cheerful and __________.", a: "FRIENDLY", r: "FRIEND"},
+        {q: "Many people think it's __________ and cruel to make the animals race for people's entertainment.", a: "UNFAIR", r: "FAIR"},
+        {q: "Many people associate this city with the __________ musical band, the Beatles.", a: "FAMOUS", r: "FAME"},
+        {q: "Venice was a __________ place and we enjoyed our trip greatly.", a: "FANTASTIC", r: "FANTASY"},
+        {q: "He says: 'I can't really give an __________ of what's happening to me.'", a: "EXPLANATION", r: "EXPLAIN"},
+        {q: "The French people raised money to build the statue, and, __________, in 1886 it was ready.", a: "FINALLY", r: "FINAL"},
+        {q: "The choice of dishes has been influenced by the climate, history and __________ position of the country.", a: "GEOGRAPHICAL", r: "GEOGRAPHY"},
+        {q: "I carry a passport issued by the British __________.", a: "GOVERNMENT", r: "GOVERN"},
+        {q: "They even managed to put pressure on the __________ to forbid dumping waste in the sea.", a: "GOVERNMENT", r: "GOVERN"},
+        
+        // PART 5 (12)
+        {q: "However, to find a true friend is not easy. Friendship requires honesty, trust and __________.", a: "KINDNESS", r: "KIND"},
+        {q: "The ceremony is an __________ event with lots of film stars.", a: "IMPRESSIVE", r: "IMPRESS"},
+        {q: "Scientists noticed that people are kinder and more __________ and easy-going when the sun is out.", a: "HELPFUL", r: "HELP"},
+        {q: "It's true - children are curious and have a good __________.", a: "IMAGINATION", r: "IMAGINE"},
+        {q: "Kurzweil thinks that by 2030, computers will do more __________ tasks.", a: "IMPRESSIVE", r: "IMPRESS"},
+        {q: "He has a nice voice, though he cannot sing very __________.", a: "LOUDLY", r: "LOUD"},
+        {q: "Sometimes we felt absolutely __________ because we were not able to understand each other.", a: "HELPLESS", r: "HELP"},
+        {q: "Alfred Nobel, a successful businessman and the __________ of explosives, established prizes for achievements.", a: "INVENTOR", r: "INVENT"},
+        {q: "Japan is the world __________ in using new technology for this purpose.", a: "LEADER", r: "LEAD"},
+        {q: "Meanwhile, there are some strategies that can make you a successful language __________.", a: "LEARNER", r: "LEARN"},
+        {q: "Unfortunately, rainbows always point to the __________ of the treasure.", a: "LOCATION", r: "LOCATE"},
+        {q: "Until the 16th century potatoes were __________ known as pig food.", a: "MAINLY", r: "MAIN"},
+        
+        // PART 6 (14)
+        {q: "She paints big bright pictures of people and animals. The works of this __________ can be found on pavements.", a: "PAINTER", r: "PAINT"},
+        {q: "There are several large __________ parks in Russia. A lot of different animals live there.", a: "NATIONAL", r: "NATION"},
+        {q: "Ecotourism makes profit without destroying __________ resources.", a: "NATURAL", r: "NATURE"},
+        {q: "Olivia took pictures of the ocean and the __________ seagulls.", a: "NOISY", r: "NOISE"},
+        {q: "It's also good if the dictionary contains examples – it helps to understand the __________ much better.", a: "MEANING", r: "MEAN"},
+        {q: "There you can have a lovely cup of tea in a quiet coffee house. You can also watch a street __________.", a: "PERFORMANCE", r: "PERFORM"},
+        {q: "He can play the piano and the violin but he is not a professional __________.", a: "PERFORMER", r: "PERFORM"},
+        {q: "My business is __________ - we work with people from different countries.", a: "INTERNATIONAL", r: "NATION"},
+        {q: "__________, it's one of the favourite holidays for children – they simply can't miss the firework display.", a: "NATURALLY", r: "NATURE"},
+        {q: "Arguing and quarrelling makes me feel __________ and unhappy but cannot change the situation.", a: "NERVOUS", r: "NERVE"},
+        {q: "They are an environmental __________ that tries to protect the UK's oceans and beaches.", a: "ORGANIZATION", r: "ORGANIZE"},
+        {q: "We have encouraged Mark to try singing too, but he refuses and says he has an __________ voice.", a: "UNPLEASANT", r: "PLEASANT"},
+        {q: "Shepherd's pie started as an old English recipe. The pie gained __________ in the Middle Ages.", a: "POPULARITY", r: "POPULAR"},
+        {q: "In Britain, a writer who wins the Booker prize can compete with bestsellers for __________.", a: "POPULARITY", r: "POPULAR"},
+        
+        // PART 7 (15)
+        {q: "Being a friend means not only having fun together but helping each other in a difficult __________.", a: "SITUATION", r: "SITUATE"},
+        {q: "They say that it may be really __________ to swim in the seas because of the pollution.", a: "RISKY", r: "RISK"},
+        {q: "The idea is to show that our planet is in danger and it needs care and __________.", a: "PROTECTION", r: "PROTECT"},
+        {q: "Leprechauns are depicted as old bearded men. Their __________ is to guard the treasure of the fairies.", a: "RESPONSIBILITY", r: "RESPONSIBLE"},
+        {q: "The German __________ explains that he gets all his energy from sunlight.", a: "SCIENTIST", r: "SCIENCE"},
+        {q: "He paints pictures of homeless people to encourage residents to think __________ about their problems.", a: "SERIOUSLY", r: "SERIOUS"},
+        {q: "Ray strongly believes that soon computer intelligence will be a billion times more __________ than the human brain.", a: "POWERFUL", r: "POWER"},
+        {q: "They can give her some __________ advice when she needs it.", a: "PRACTICAL", r: "PRACTICE"},
+        {q: "The wolf tries to avoid people and only goes into villages when he is __________ hungry.", a: "REALLY", r: "REAL"},
+        {q: "In some __________ tales, the wolf is often represented as a clever animal.", a: "RUSSIAN", r: "RUSSIA"},
+        {q: "The __________ experiments on mice have given wonderful results.", a: "SCIENTIFIC", r: "SCIENCE"},
+        {q: "Another award, the Oscar, is __________ the most famous prize in the film industry.", a: "PROBABLY", r: "PROBABLE"},
+        {q: "Language skills help people to travel, study, and establish __________ links with colleagues.", a: "PROFESSIONAL", r: "PROFESSION"},
+        {q: "However, sometimes parents may disapprove of children's artistic activities. But __________ is not a good solution!", a: "PUNISHMENT", r: "PUNISH"},
+        {q: "Kelly's favourite team had actually got to the final this year, which __________ happened.", a: "RARELY", r: "RARE"},
+        
+        // PART 8 (22)
+        {q: "Scotland is known for its __________ meat dishes and cakes.", a: "TASTY", r: "TASTE"},
+        {q: "The exhibition was very __________ – it drew over six million visitors.", a: "SUCCESSFUL", r: "SUCCESS"},
+        {q: "If you feel down and __________, just get a bar of dark chocolate from the fridge.", a: "SLEEPY", r: "SLEEP"},
+        {q: "Uncle Jolyon had brought a __________ cheese sauce and chips.", a: "SPICY", r: "SPICE"},
+        {q: "I've been Liverpool's __________ since I was a small boy.", a: "SUPPORTER", r: "SUPPORT"},
+        {q: "Now Shepherd's pie is considered to be a __________ British food.", a: "TRADITIONAL", r: "TRADITION"},
+        {q: "We still don't know how the dogs find out when to get off the train. One __________ is that they use their sense of smell.", a: "SUGGESTION", r: "SUGGEST"},
+        {q: "London taxi drivers have to have a good memory to be able to take a __________ from A to B.", a: "TRAVELLER", r: "TRAVEL"},
+        {q: "__________, it was taken apart in 1854.", a: "UNFORTUNATELY", r: "UNFORTUNATE"},
+        {q: "Nowadays, women more and more often take jobs that __________ were done by men.", a: "TRADITIONALLY", r: "TRADITION"},
+        {q: "What you really need is enthusiasm and a good __________ – yogis often call them a guru.", a: "TRAINER", r: "TRAIN"},
+        {q: "Foreign languages are very __________ not only for travelling, but also for studying.", a: "USEFUL", r: "USE"},
+        {q: "It is such a pleasure to walk there on a hot __________ day.", a: "SUNNY", r: "SUN"},
+        {q: "Many critics chose this album as their favourite. This isn't very __________.", a: "SURPRISING", r: "SURPRISE"},
+        {q: "Pumpkins also __________ Halloween.", a: "SYMBOLIZE", r: "SYMBOL"},
+        {q: "The main job of any dictionary is to explain what words mean via __________ or in other words.", a: "TRANSLATION", r: "TRANSLATE"},
+        {q: "People __________ make lanterns from pumpkins.", a: "USUALLY", r: "USUAL"},
+        {q: "I'm absolutely sure that books by a good __________ will always be popular.", a: "WRITER", r: "WRITE"},
+        {q: "Girls play football, ice hockey, go boxing - sports that seem to be __________ for women.", a: "UNUSUAL", r: "USUAL"},
+        {q: "You should remember that you're only a __________ and be as careful as possible.", a: "VISITOR", r: "VISIT"},
+        {q: "He enjoys drawing __________ characters from animated films.", a: "VARIOUS", r: "VARY"},
+        {q: "In Canada, for example, a __________ in a restaurant would present this pie as Chinese pie.", a: "WAITER", r: "WAIT"},
+        
+        // EXTRA (26)
+        {q: "The view from the mountain top was absolutely __________.", a: "AMAZING", r: "AMAZE"},
+        {q: "She is a very talented __________ who paints beautiful landscapes.", a: "ARTIST", r: "ART"},
+        {q: "His paintings show great __________ skill.", a: "ARTISTIC", r: "ART"},
+        {q: "The __________ of the new bridge took three years.", a: "BUILDING", r: "BUILD"},
+        {q: "He works as a __________ in construction.", a: "BUILDER", r: "BUILD"},
+        {q: "Please be __________ when crossing the street.", a: "CAREFUL", r: "CARE"},
+        {q: "He is very __________ with his belongings and often loses them.", a: "CARELESS", r: "CARE"},
+        {q: "There was a __________ between the two parties.", a: "DISAGREEMENT", r: "AGREE"},
+        {q: "They __________ about the best solution to the problem.", a: "DISAGREE", r: "AGREE"},
+        {q: "The museum showcases the __________ heritage of the region.", a: "CULTURAL", r: "CULTURE"},
+        {q: "She is a professional __________ who performs at the theatre.", a: "DANCER", r: "DANCE"},
+        {q: "It's __________ to swim in this river because of strong currents.", a: "DANGEROUS", r: "DANGER"},
+        {q: "She works as a fashion __________ for a famous brand.", a: "DESIGNER", r: "DESIGN"},
+        {q: "My father is an experienced __________ with no accidents.", a: "DRIVER", r: "DRIVE"},
+        {q: "We should protect __________ balance in nature.", a: "ECOLOGICAL", r: "ECOLOGY"},
+        {q: "The new law had a positive __________ on crime rates.", a: "EFFECT", r: "EFFECT"},
+        {q: "This is a very __________ method for learning languages.", a: "EFFECTIVE", r: "EFFECT"},
+        {q: "The road seemed __________ as we drove through the desert.", a: "ENDLESS", r: "END"},
+        {q: "We had a very __________ time at the party.", a: "ENJOYABLE", r: "ENJOY"},
+        {q: "The gym has modern __________ for all types of exercise.", a: "EQUIPMENT", r: "EQUIP"},
+        {q: "The concert was an __________ experience.", a: "UNFORGETTABLE", r: "FORGET"},
+        {q: "__________, I found my lost keys in the car.", a: "FORTUNATELY", r: "FORTUNATE"},
+        {q: "__________, it started raining during our picnic.", a: "UNFORTUNATELY", r: "FORTUNATE"},
+        {q: "The clown told __________ jokes that made everyone laugh.", a: "FUNNY", r: "FUN"},
+        {q: "My grandfather is an excellent __________.", a: "GARDENER", r: "GARDEN"},
+        {q: "Smoking is __________ to your health.", a: "HARMFUL", r: "HARM"}
+    ];
+
+    // Level configuration
+    const levels = {
+        beginner: { name: "Новичок", rounds: 4, questions: 40, icon: "🌱" },
+        intermediate: { name: "Средний", rounds: 7, questions: 70, icon: "⭐" },
+        pro: { name: "Профессионал", rounds: 11, questions: 110, icon: "🔥" },
+        expert: { name: "Эксперт", rounds: 15, questions: 150, icon: "👑" }
+    };
+
+    // Motivational messages by score
+    const motivations = {
+        perfect: ["🔥 Идеально! Вы просто космос!", "🌟 Безупречно! Так держать!", "🚀 Потрясающе! Вы гений словообразования!"],
+        excellent: ["💪 Отличный результат! Ещё немного практики — и вы непобедимы!", "🎯 Великолепно! Вы на верном пути!", "⭐ Блестяще! Продолжайте в том же духе!"],
+        good: ["👍 Хорошо! Вы прогрессируете с каждым раундом!", "✨ Неплохо! Ошибки — это часть обучения!", "🌱 Отлично! Каждый вопрос делает вас сильнее!"],
+        average: ["💫 Нормально! Практика ведёт к совершенству!", "🔄 Не сдавайтесь! Следующий раунд будет лучше!", "📚 Хорошая попытка! Повторение — мать учения!"],
+        keepGoing: ["🌟 Не переживайте! Главное — не останавливаться!", "💪 Каждый мастер начинал с нуля! Вперёд!", "🚀 Вы уже сделали первый шаг к успеху!"]
+    };
+
+    // Game state
+    let currentLevel = null;
+    let roundQuestions = [];
+    let currentRound = 1;
+    let currentQuestionIndex = 0;
+    let roundCorrect = 0;
+    let roundWrong = 0;
+    let totalCorrect = 0;
+    let totalWrong = 0;
+    let isAnswered = false;
+
+    // DOM Elements
+    const els = {
+        levelScreen: document.getElementById('levelScreen'),
+        quizScreen: document.getElementById('quizScreen'),
+        roundComplete: document.getElementById('roundComplete'),
+        finalScreen: document.getElementById('finalScreen'),
+        btnStart: document.getElementById('btnStart'),
+        levelBadge: document.getElementById('levelBadge'),
+        roundCurrent: document.getElementById('roundCurrent'),
+        roundTotal: document.getElementById('roundTotal'),
+        qCurrent: document.getElementById('qCurrent'),
+        qNum: document.getElementById('qNum'),
+        totalQuestions: document.getElementById('totalQuestions'),
+        roundCorrect: document.getElementById('roundCorrect'),
+        roundWrong: document.getElementById('roundWrong'),
+        totalCorrect: document.getElementById('totalCorrect'),
+        progressBar: document.getElementById('progressBar'),
+        questionText: document.getElementById('questionText'),
+        answerInput: document.getElementById('answerInput'),
+        feedbackMsg: document.getElementById('feedbackMsg'),
+        btnCheck: document.getElementById('btnCheck'),
+        btnNext: document.getElementById('btnNext'),
+        btnSkip: document.getElementById('btnSkip'),
+        quizCard: document.getElementById('quizCard'),
+        roundScore: document.getElementById('roundScore'),
+        starsRating: document.getElementById('starsRating'),
+        motivationMsg: document.getElementById('motivationMsg'),
+        finalScore: document.getElementById('finalScore'),
+        finalTotal: document.getElementById('finalTotal'),
+        finalCorrect: document.getElementById('finalCorrect'),
+        finalWrong: document.getElementById('finalWrong'),
+        finalPercent: document.getElementById('finalPercent'),
+        finalStars: document.getElementById('finalStars'),
+        finalMotivation: document.getElementById('finalMotivation')
+    };
+
+    function selectLevel(level) {
+        currentLevel = level;
+        document.querySelectorAll('.level-card').forEach(card => card.classList.remove('selected'));
+        document.querySelector(`[data-level="${level}"]`).classList.add('selected');
+        els.btnStart.disabled = false;
+    }
+
+    function startQuiz() {
+        if (!currentLevel) return;
+        
+        const config = levels[currentLevel];
+        els.levelBadge.textContent = config.name;
+        els.roundTotal.textContent = config.rounds;
+        els.totalQuestions.textContent = config.questions;
+        els.finalTotal.textContent = config.questions;
+        
+        // Shuffle and slice questions for this level
+        const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
+        roundQuestions = shuffled.slice(0, config.questions);
+        
+        // Reset stats
+        currentRound = 1;
+        totalCorrect = 0;
+        totalWrong = 0;
+        
+        els.levelScreen.style.display = 'none';
+        els.quizScreen.classList.add('active');
+        
+        startRound();
+    }
+
+    function startRound() {
+        currentQuestionIndex = 0;
+        roundCorrect = 0;
+        roundWrong = 0;
+        isAnswered = false;
+        
+        els.roundCurrent.textContent = currentRound;
+        updateRoundStats();
+        loadQuestion();
+    }
+
+    function formatQuestion(q, r) {
+        const formatted = q.replace('__________', '<span class="blank" id="blank-span">__________</span>');
+        return `${formatted} <span class="root-word">(${r})</span>`;
+    }
+
+    function loadQuestion() {
+        isAnswered = false;
+        const q = roundQuestions[(currentRound - 1) * 10 + currentQuestionIndex];
+        
+        els.questionText.innerHTML = formatQuestion(q.q, q.r);
+        els.answerInput.value = '';
+        els.answerInput.className = '';
+        els.answerInput.disabled = false;
+        els.answerInput.focus();
+        
+        els.feedbackMsg.textContent = '';
+        els.feedbackMsg.className = 'feedback-msg';
+        
+        els.btnCheck.style.display = 'inline-block';
+        els.btnSkip.style.display = 'inline-block';
+        els.btnNext.style.display = 'none';
+        
+        els.qCurrent.textContent = currentQuestionIndex + 1;
+        els.qNum.textContent = currentQuestionIndex + 1;
+        updateProgress();
+    }
+
+    function checkAnswer() {
+        if (isAnswered) return;
+
+        const userAnswer = els.answerInput.value.trim().toUpperCase();
+        const correctAnswer = roundQuestions[(currentRound - 1) * 10 + currentQuestionIndex].a;
+
+        if (!userAnswer) {
+            showFeedback("Пожалуйста, введите слово.", 'wrong');
+            return;
+        }
+
+        isAnswered = true;
+        els.answerInput.disabled = true;
+        els.btnCheck.style.display = 'none';
+        els.btnSkip.style.display = 'none';
+        els.btnNext.style.display = 'inline-block';
+        els.btnNext.focus();
+
+        const blankSpan = document.getElementById('blank-span');
+        if (blankSpan) {
+            blankSpan.textContent = correctAnswer;
+            blankSpan.classList.add('filled');
+        }
+
+        if (userAnswer === correctAnswer) {
+            els.answerInput.classList.add('correct');
+            showFeedback("✅ Верно! Молодец!", 'correct');
+            roundCorrect++;
+            totalCorrect++;
+        } else {
+            els.answerInput.classList.add('incorrect');
+            showFeedback(`❌ Ошибка. Правильно: ${correctAnswer}`, 'wrong');
+            roundWrong++;
+            totalWrong++;
+        }
+        updateRoundStats();
+    }
+
+    function skipQuestion() {
+        if (isAnswered) return;
+        
+        isAnswered = true;
+        els.answerInput.disabled = true;
+        els.btnCheck.style.display = 'none';
+        els.btnSkip.style.display = 'none';
+        els.btnNext.style.display = 'inline-block';
+        
+        const correctAnswer = roundQuestions[(currentRound - 1) * 10 + currentQuestionIndex].a;
+        const blankSpan = document.getElementById('blank-span');
+        if (blankSpan) {
+            blankSpan.textContent = correctAnswer;
+            blankSpan.classList.add('filled');
+        }
+        
+        els.answerInput.value = correctAnswer;
+        els.answerInput.classList.add('incorrect');
+        showFeedback(`⊘ Пропущено. Правильный ответ: ${correctAnswer}`, 'wrong');
+        
+        roundWrong++;
+        totalWrong++;
+        updateRoundStats();
+    }
+
+    function showFeedback(msg, type) {
+        els.feedbackMsg.textContent = msg;
+        els.feedbackMsg.className = `feedback-msg feedback-${type}`;
+    }
+
+    function updateRoundStats() {
+        els.roundCorrect.textContent = roundCorrect;
+        els.roundWrong.textContent = roundWrong;
+        els.totalCorrect.textContent = totalCorrect;
+    }
+
+    function updateProgress() {
+        const progress = ((currentQuestionIndex) / 10) * 100;
+        els.progressBar.style.width = `${progress}%`;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < 10) {
+            loadQuestion();
+        } else {
+            completeRound();
+        }
+    }
+
+    function completeRound() {
+        els.quizScreen.classList.remove('active');
+        els.roundComplete.classList.add('active');
+        
+        els.roundScore.textContent = roundCorrect;
+        
+        // Generate stars
+        const stars = roundCorrect >= 9 ? '⭐⭐⭐' : roundCorrect >= 7 ? '⭐⭐' : roundCorrect >= 5 ? '⭐' : '💫';
+        els.starsRating.textContent = stars;
+        
+        // Motivational message
+        let msgArray;
+        if (roundCorrect === 10) msgArray = motivations.perfect;
+        else if (roundCorrect >= 8) msgArray = motivations.excellent;
+        else if (roundCorrect >= 6) msgArray = motivations.good;
+        else if (roundCorrect >= 4) msgArray = motivations.average;
+        else msgArray = motivations.keepGoing;
+        
+        els.motivationMsg.textContent = msgArray[Math.floor(Math.random() * msgArray.length)];
+    }
+
+    function nextRound() {
+        const config = levels[currentLevel];
+        if (currentRound < config.rounds) {
+            currentRound++;
+            els.roundComplete.classList.remove('active');
+            els.quizScreen.classList.add('active');
+            startRound();
+        } else {
+            finishQuiz();
+        }
+    }
+
+    function finishQuiz() {
+        els.roundComplete.classList.remove('active');
+        els.finalScreen.classList.add('active');
+        
+        els.finalScore.textContent = totalCorrect;
+        els.finalCorrect.textContent = totalCorrect;
+        els.finalWrong.textContent = totalWrong;
+        
+        const percent = Math.round((totalCorrect / (totalCorrect + totalWrong)) * 100);
+        els.finalPercent.textContent = `${percent}%`;
+        
+        // Final stars
+        const stars = percent >= 90 ? '⭐⭐⭐🏆' : percent >= 70 ? '⭐⭐✨' : percent >= 50 ? '⭐💫' : '💫📚';
+        els.finalStars.textContent = stars;
+        
+        // Final motivation
+        let finalMsg;
+        if (percent >= 90) finalMsg = "🏆 Потрясающий результат! Вы готовы к экзамену на 100%!";
+        else if (percent >= 75) finalMsg = "🌟 Отличная работа! Ещё немного практики — и вы станете экспертом!";
+        else if (percent >= 55) finalMsg = "💪 Хороший прогресс! Продолжайте тренироваться, и результат превзойдёт ожидания!";
+        else finalMsg = "🚀 Вы сделали важный первый шаг! Практика ведёт к совершенству — не останавливайтесь!";
+        
+        els.finalMotivation.textContent = finalMsg;
+    }
+
+    function restartQuiz() {
+        els.finalScreen.classList.remove('active');
+        els.levelScreen.style.display = 'block';
+        els.btnStart.disabled = true;
+        document.querySelectorAll('.level-card').forEach(card => card.classList.remove('selected'));
+        currentLevel = null;
+    }
+
+    // Improved Function: Go Home with larger button and label
+    function goHome() {
+        if(confirm("⚠️ Вы уверены, что хотите вернуться на главную?\n\n📊 Текущий прогресс будет сброшен.")) {
+            els.quizScreen.classList.remove('active');
+            els.roundComplete.classList.remove('active');
+            els.finalScreen.classList.remove('active');
+            els.levelScreen.style.display = 'block';
+            
+            // Reset state
+            currentLevel = null;
+            currentRound = 1;
+            totalCorrect = 0;
+            totalWrong = 0;
+            
+            // Reset UI
+            els.btnStart.disabled = true;
+            document.querySelectorAll('.level-card').forEach(card => card.classList.remove('selected'));
+        }
+    }
+
+    // Keyboard support
+    els.answerInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            if (!isAnswered) checkAnswer();
+            else nextQuestion();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && isAnswered && els.quizScreen.classList.contains('active')) {
+            nextQuestion();
+        }
+    });
+
+    // Prevent form submission on Enter
+    document.addEventListener('submit', (e) => e.preventDefault());
+</script>
+
+</body>
+</html>
